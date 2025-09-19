@@ -135,7 +135,7 @@ func Run(src, out *string, dbg *bool) error {
 	// open src file
 	file, err := os.Open(*src)
 	if err != nil {
-		panic(err)
+		return fmt.Errorf("open %s : %w", *out, err)
 	}
 
 	var (
@@ -222,14 +222,14 @@ func Run(src, out *string, dbg *bool) error {
 					continue
 				}
 
+				// assign A instruction
+				instruction = uint16(vInst)
+
 				// validate address range
 				if instruction < 0 || instruction > 32767 {
 					errorList = append(errorList, fmt.Errorf("invalid A instruction at line %d : outside range : 0..32767", lineNo))
 					continue
 				}
-
-				// assign A instruction
-				instruction = uint16(vInst)
 
 			} else { // variable or label
 
@@ -263,12 +263,15 @@ func Run(src, out *string, dbg *bool) error {
 				}
 			}
 
+			// make sure MSB is 0
+			instruction &= 0x7FFF
+
 			// A instruction + 15 bytes
-			result.WriteString(fmt.Sprintf("0%015b\n", instruction))
+			result.WriteString(fmt.Sprintf("%016b\n", instruction))
 
 			// debug
 			if *dbg {
-				resultDbg.WriteString(fmt.Sprintf("[0x%04X] 0%015b\t%d:%s\n", romAddr, instruction, lineNo, line))
+				resultDbg.WriteString(fmt.Sprintf("[0x%04X] %016b\t%d:%s\n", romAddr, instruction, lineNo, line))
 			}
 
 			// rom address++
@@ -340,11 +343,11 @@ func Run(src, out *string, dbg *bool) error {
 			instruction |= v
 
 			// C instruction
-			result.WriteString(fmt.Sprintf("%16b\n", instruction))
+			result.WriteString(fmt.Sprintf("%016b\n", instruction))
 
 			// debug
 			if *dbg {
-				resultDbg.WriteString(fmt.Sprintf("[0x%04X] %16b\t%d:%s\n", romAddr, instruction, lineNo, line))
+				resultDbg.WriteString(fmt.Sprintf("[0x%04X] %016b\t%d:%s\n", romAddr, instruction, lineNo, line))
 			}
 
 			// rom address++

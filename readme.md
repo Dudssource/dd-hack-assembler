@@ -15,7 +15,7 @@ In order to run the assembler, the following is required:
 Example:
 
 ```shell
-go run main.go -s testdata/Add.asm -o Add.hack -x
+go run main.go -s hackasm/testdata/Add.asm -o Add.hack -x
 ```
 
 Usage:
