@@ -1,0 +1,6 @@
+# windows binary
+main.exe
+# linux/mac binary
+main
+# hack files
+*.hack
